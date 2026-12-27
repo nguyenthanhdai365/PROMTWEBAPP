@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kho Prompt & Kỹ Năng Cá Nhân</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --brand-red: #B91C1C;
+      --brand-red-dark: #991B1B;
+      --brand-navy: #0F2942;
+      --surface-bg: #F6F7F9;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--surface-bg);
+      color: #111827;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .prompt-pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Top Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-red-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="layers" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 truncate">
+            Kho Prompt &amp; Kỹ Năng
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 font-medium truncate">
+            <span id="appVersionBadge">v1.0 • 27/12/2026</span> · <span id="totalCountBadge">17 mục</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btnImportJson" type="button" title="Nhập file JSON" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+          <i data-lucide="upload" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Nhập JSON</span>
+        </button>
+        <input id="fileImportInput" type="file" accept=".json,application/json" class="hidden" />
+        <button id="btnExportJson" type="button" title="Xuất file JSON để sao lưu hoặc gửi cập nhật" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Xuất JSON</span>
+        </button>
+        <button id="btnOpenAddModal" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-red-700 hover:bg-red-800 active:scale-[0.98] text-white text-xs font-semibold shadow-sm transition">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Thêm mới</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="max-w-5xl mx-auto px-4 pb-3 space-y-2.5">
+      <div class="relative flex items-center gap-2">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="searchInput" type="text" placeholder="Tìm nhanh kỹ năng, môn học, SCRL, Stone, Rubik..." class="w-full pl-10 pr-9 py-2.5 text-sm bg-slate-100/80 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-600/25 focus:border-red-600 transition" />
+          <button id="btnClearSearch" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <button id="btnToggleFav" type="button" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 transition shrink-0">
+          <i data-lucide="star" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Đã ghim</span>
+        </button>
+      </div>
+
+      <div id="categoryBar" class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pb-0.5"></div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl w-full mx-auto px-4 py-5 flex-1">
+    <div id="resultSummary" class="flex items-center justify-between text-xs text-slate-500 mb-3"></div>
+    <div id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-14 px-4 bg-white rounded-2xl border border-dashed border-slate-300">
+      <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="inbox" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-sm font-bold text-slate-800">Không tìm thấy mục nào khớp</h3>
+      <p class="text-xs text-slate-500 mt-1">Thử đổi từ khóa tìm kiếm hoặc chọn lại danh mục "Tất cả".</p>
+      <button id="btnResetFilters" type="button" class="mt-4 px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">
+        Xóa bộ lọc
+      </button>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white mt-8">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
+      <span>Dữ liệu thêm trực tiếp trên máy được lưu tự động vào bộ nhớ trình duyệt.</span>
+      <button id="btnResetDefaults" type="button" class="text-slate-500 hover:text-red-700 underline underline-offset-2 font-medium">
+        Khôi phục danh sách gốc
+      </button>
+    </div>
+  </footer>
+
+  <!-- Detail & Customize Modal -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-2xl max-h-[90vh] rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-fade-up">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 mb-1">
+            <span id="modalNumBadge" class="px-2 py-0.5 rounded-md bg-slate-900 text-white text-[11px] font-bold font-mono-code">#01</span>
+            <span id="modalCatBadge" class="px-2 py-0.5 rounded-md bg-red-50 text-red-700 text-[11px] font-semibold"></span>
+          </div>
+          <h2 id="modalTitle" class="text-base sm:text-lg font-bold text-slate-900 leading-snug"></h2>
+        </div>
+        <button id="btnCloseDetail" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <p id="modalSummary" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+
+        <!-- Dynamic variable quick-fill section -->
+        <div id="varFillSection" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-red-700"></i>
+              Điền nhanh thông tin thay vào [ngoặc vuông]
+            </span>
+            <button id="btnClearVars" type="button" class="text-[11px] text-slate-500 hover:text-red-700 font-medium">Xóa trắng</button>
+          </div>
+          <div id="varInputsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- Prompt Box -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-slate-800 uppercase tracking-wider">Mẫu Prompt chuẩn</span>
+            <span class="text-[11px] text-slate-400">Bấm Copy để dán thẳng vào Gemini</span>
+          </div>
+          <div id="modalPromptText" class="prompt-pre font-mono-code text-xs sm:text-[13px] leading-relaxed bg-slate-900 text-slate-100 rounded-xl p-4 border border-slate-800 select-all"></div>
+        </div>
+
+        <!-- Rules / Notes -->
+        <div id="modalRulesBox" class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-3.5">
+          <div class="text-xs font-bold text-amber-900 mb-1 flex items-center gap-1.5">
+            <i data-lucide="bookmark-check" class="w-3.5 h-3.5"></i>
+            Quy tắc đã ghi nhớ cho mục này
+          </div>
+          <p id="modalRulesText" class="text-xs text-amber-900/90 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button id="btnDeleteCustom" type="button" class="hidden px-3 py-2 rounded-lg border border-red-200 bg-white text-red-700 hover:bg-red-50 text-xs font-semibold transition">
+            Xóa mục này
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnCloseDetailFooter" type="button" class="px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 text-xs font-semibold transition">
+            Đóng
+          </button>
+          <button id="btnCopyDetailPrompt" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-red-700 hover:bg-red-800 text-white text-xs font-semibold shadow-sm transition">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            Copy Prompt
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add New Prompt Modal -->
+  <div id="addModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-xl max-h-[90vh] rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-fade-up">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h2 class="text-base font-bold text-slate-900">Thêm Prompt / Kỹ năng mới</h2>
+        <button id="btnCloseAdd" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="addForm" class="p-5 overflow-y-auto space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Tên kỹ năng / nhiệm vụ *</label>
+          <input id="inTitle" type="text" required placeholder="VD: Tạo ảnh chuỗi du lịch Đà Lạt..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600/25 focus:border-red-600" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nhóm danh mục</label>
+            <select id="inCategory" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-red-600/25 focus:border-red-600">
+              <option value="skills">Kỹ năng đã lưu</option>
+              <option value="study">Học tập &amp; Kỹ thuật</option>
+              <option value="design">Ảnh &amp; Thiết kế</option>
+              <option value="stone">Stone Squad &amp; Văn bản</option>
+              <option value="life">Kỹ năng &amp; Đời sống</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Từ khóa (cách nhau dấu phẩy)</label>
+            <input id="inTags" type="text" placeholder="VD: ảnh, ins, vintage" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600/25 focus:border-red-600" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Mô tả ngắn</label>
+          <input id="inSummary" type="text" placeholder="Mục này dùng khi nào..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600/25 focus:border-red-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Mẫu Prompt (dùng [biến số] để điền nhanh) *</label>
+          <textarea id="inPrompt" rows="4" required placeholder="Nhập mẫu prompt bạn hay dùng..." class="w-full px-3 py-2 text-xs font-mono-code border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600/25 focus:border-red-600"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Quy tắc cần nhớ (tùy chọn)</label>
+          <input id="inRules" type="text" placeholder="VD: Không chỉnh mặt, xuất PNG không nén..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600/25 focus:border-red-600" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button id="btnCancelAdd" type="button" class="px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold">Hủy</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-red-700 hover:bg-red-800 text-white text-xs font-semibold shadow-sm">Lưu vào kho</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Reset Modal -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl p-5 space-y-4 animate-fade-up">
+      <div>
+        <h3 class="text-sm font-bold text-slate-900">Khôi phục danh sách gốc?</h3>
+        <p class="text-xs text-slate-500 mt-1">Thao tác này sẽ giữ lại các mục gốc từ file mới nhất trên GitHub và xóa các mục tự thêm cục bộ trên trình duyệt này.</p>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="btnCancelReset" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700">Hủy</button>
+        <button id="btnConfirmReset" type="button" class="px-3.5 py-1.5 rounded-lg bg-red-700 text-white text-xs font-semibold">Khôi phục</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 translate-y-2">
+    <div class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg flex items-center gap-2">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+      <span id="toastMsg">Đã copy prompt!</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DỮ LIỆU KHO PROMPT & KỸ NĂNG (Cập nhật tại đây khi add thêm mục mới)
+    // =========================================================================
+    const APP_VERSION = "v1.0 • 27/12/2026";
+
+    const CATEGORIES = [
+      { id: "all",    label: "Tất cả" },
+      { id: "skills", label: "Kỹ năng đã lưu" },
+      { id: "study",  label: "Học tập & Kỹ thuật" },
+      { id: "design", label: "Ảnh & Thiết kế" },
+      { id: "stone",  label: "Stone Squad" },
+      { id: "life",   label: "Kỹ năng & Đời sống" }
+    ];
+
+    const DEFAULT_PROMPTS = [
+      {
+        id: "p01",
+        num: 1,
+        category: "skills",
+        badge: "Saved Skill",
+        title: "Ghép chuỗi ảnh Instagram trượt liền mạch (SCRL)",
+        summary: "Lập trình cắt ghép trực tiếp từ ảnh gốc độ phân giải cao (4:5, 1080×1350 px/slide), nối mượt không cắt ngang mặt, giữ 100% nét mặt & bối cảnh, biến tấu theo mọi chủ đề.",
+        tags: ["scrl", "instagram", "ảnh chuỗi", "noel", "tết", "du lịch", "zip"],
+        prompt: "Hãy dùng kỹ năng ghép chuỗi ảnh Instagram trượt liền mạch (scrl-carousel-builder) cho file ảnh mình gửi kèm.\n- Chủ đề & phong cách: [Chủ đề, VD: Noel / Tết / Du lịch biển / Cafe vintage] theo hướng nam tính, gọn gàng.\n- Số lượng slide: [Số slide, VD: 7 hoặc 10] slide chuẩn 4:5 (1080x1350 px).\n- Trang đầu (Cover): Lấy tấm [Mô tả hoặc tên ảnh trang đầu] làm slide 1.\n- Dòng chữ trang trí: [Chữ tiêu đề, VD: MERRY CHRISTMAS / DEC 2026].\n- Yêu cầu bắt buộc: Chỉ cắt ghép từ ảnh gốc không dùng AI chỉnh mặt hay đổi cảnh, tự xoay chuẩn chiều ảnh nằm ngang, không cắt ngang mặt ở ranh giới slide, xuất file ZIP PNG không nén kèm ảnh preview toàn cảnh.",
+        rules: "Luôn ghép bằng Python trên 1 canvas liền mạch (N×1080 × 1350), kiểm tra contact sheet để xoay ảnh thiếu EXIF, không dùng khung ren/kim tuyến nữ tính trừ khi yêu cầu, xuất PNG gốc trong ZIP."
+      },
+      {
+        id: "p02",
+        num: 2,
+        category: "skills",
+        badge: "Saved Skill",
+        title: "Xây dựng & nâng cấp Web App ôn thi / luyện kỹ năng",
+        summary: "Đóng gói thành 1 file HTML duy nhất sẵn sàng upload đè index.html lên GitHub Pages (tự cập nhật vào APK), hỗ trợ trắc nghiệm giữ tiến độ khi F5, làm lại câu sai hoặc mô phỏng kỹ năng.",
+        tags: ["web app", "html", "github pages", "apk", "ôn thi", "trắc nghiệm", "firebase"],
+        prompt: "Hãy dùng kỹ năng xây dựng Web App học tập (study-web-app-builder) để [tạo mới / nâng cấp file HTML đính kèm] cho chủ đề [Tên môn học hoặc kỹ năng].\n- Giao diện: Tone màu [VD: Đỏ - Trắng - Xanh navy chuẩn TDTU / tối giản dễ đọc], responsive mượt cả điện thoại (APK) và máy tính, tránh kiểu màu xanh tím AI chung chung.\n- Tính năng cần có: [VD: Tóm tắt chương + Giải chi tiết từng bước + Trắc nghiệm giữ nguyên tiến độ khi F5/đổi chế độ + Làm lại từng câu sai + Lọc câu sai + Reset theo khoảng].\n- Xuất thành 1 file index.html duy nhất để mình upload thẳng lên GitHub Pages.",
+        rules: "Không dùng alert/confirm, bọc localStorage trong try/catch, giữ nguyên tiến độ làm bài khi F5 hoặc chuyển chế độ xáo trộn, không mất nút hay tính năng cũ khi nâng cấp file đã có."
+      },
+      {
+        id: "p03",
+        num: 3,
+        category: "study",
+        badge: "Kỹ thuật TDTU",
+        title: "Giải bài tập & chấm/soát lỗi môn Kỹ thuật",
+        summary: "Giải chi tiết từ gốc không nhảy bước, kiểm tra lỗi sai trong bài làm tự giải và ước tính điểm cho các môn ĐK&TĐH (Trường Điện Từ, TKMĐT1, Toán 2E1, An Toàn Điện, ĐTCS, LTĐKTĐ1).",
+        tags: ["trường điện từ", "mạch điện tử", "toán 2e1", "an toàn điện", "laplace", "bjt", "mosfet", "op-amp"],
+        prompt: "Hãy [giải chi tiết từng bước / chấm và chỉ ra lỗi sai trong bài làm của mình] cho bài tập môn [Tên môn học] dưới đây.\n- Giải thích từ gốc như cho người chưa có nền tảng Vật lý phổ thông, không nhảy bước biến đổi toán.\n- Ghi rõ công thức gốc, ý nghĩa từng đại lượng, đơn vị đo và kiểm tra lại kết quả số cuối cùng.\n- Nếu mình gửi bài tự giải: chỉ rõ sai ở dòng nào, vì sao sai, và ước tính mức điểm đạt được theo thang điểm tự luận.",
+        rules: "Giải từ nguyên lý gốc (đặc biệt với Vật lý/Điện từ vì nền tảng khối B), dùng ký hiệu toán học chuẩn, kiểm tra điều kiện bão hòa/đơn vị trước khi kết luận."
+      },
+      {
+        id: "p04",
+        num: 4,
+        category: "study",
+        badge: "Tài liệu ôn thi",
+        title: "Soạn đề cương ôn tập & xuất Word / PDF chuẩn công thức",
+        summary: "Biên soạn tài liệu ôn thi trọn bộ theo chương, tự vẽ và chèn trực tiếp hình minh họa mạch điện/vector/vùng bảo vệ, định dạng Equation chuẩn và tô màu phân cấp ý quan trọng.",
+        tags: ["word", "pdf", "đề cương", "equation", "sơ đồ mạch", "ôn thi"],
+        prompt: "Hãy tổng hợp tài liệu đính kèm thành bộ đề cương ôn tập môn [Tên môn học] (Chương [Số chương]) và xuất ra file [Word .docx / PDF].\n- Cấu trúc mỗi chương: (1) Tóm tắt nhanh công thức & ý cốt lõi để ôn gấp, (2) Giải thích chi tiết từng bước từ gốc cho người mới học, (3) Các dạng bài tập mẫu & lỗi thường gặp khi đi thi.\n- Hình vẽ: Tự vẽ và chèn trực tiếp hình minh họa (mạch điện, vector, vùng bảo vệ...) vào tài liệu thay vì chỉ ghi chú hướng dẫn vẽ.\n- Trình bày: Dùng Equation chuẩn cho phân số/chỉ số trên-dưới và highlight màu phân cấp mức độ quan trọng.",
+        rules: "Không dùng dấu `/` hay `^` thô cho công thức trong Word; vẽ hình minh họa thực tế chèn vào file và giải thích cách đọc hình."
+      },
+      {
+        id: "p05",
+        num: 5,
+        category: "study",
+        badge: "Thuyết trình",
+        title: "Làm Slide PowerPoint & Báo cáo Word thuyết trình",
+        summary: "Nâng cấp hoặc thiết kế mới bài thuyết trình đầy đủ lý thuyết, sơ đồ nguyên lý, speaker notes và file Word báo cáo đồng bộ, văn phong tự nhiên tránh cảm giác AI.",
+        tags: ["powerpoint", "pptx", "slide", "báo cáo word", "thuyết trình", "đồ án"],
+        prompt: "Hãy dựa trên [file mẫu slide / nội dung tóm tắt / link video] đính kèm để hoàn thiện bộ đồ án môn [Tên môn học] về chủ đề [Tên đề tài]:\n1. File PowerPoint (.pptx): Thiết kế khoảng [Số slide] slide đẹp, đồng bộ, đa dạng bố cục (tránh lặp layout), đầy đủ lý thuyết & nguyên lý hoạt động, có hình/sơ đồ minh họa rõ ràng và ghi chú thuyết trình (speaker notes) cho từng slide.\n2. File Word (.docx): Báo cáo chi tiết đồng bộ nội dung với slide để nhóm đọc hiểu và thuyết trình trôi chảy.\n- Văn phong: Viết tự nhiên như sinh viên làm bài kỹ lưỡng, tránh văn phong AI sáo rỗng.",
+        rules: "Nội dung sâu và cụ thể (không gạch đầu dòng sơ sài), tạo sơ đồ nguyên lý rõ ràng, kiểm tra trình bày không vỡ chữ hay tràn khung."
+      },
+      {
+        id: "p06",
+        num: 6,
+        category: "study",
+        badge: "Kế hoạch học tập",
+        title: "Lập kế hoạch học tập (ĐKKHHT) & quản lý lịch học",
+        summary: "Cân đối tín chỉ học kỳ chính/hè theo điều kiện học bổng TDTU (≥15 tín chỉ/kỳ chính, gộp GPA kỳ hè vào HK2), cập nhật thời khóa biểu hoặc đồng bộ lịch trình.",
+        tags: ["đkkhht", "tín chỉ", "học bổng", "tdtu", "thời khóa biểu", "lịch học"],
+        prompt: "Hãy giúp mình rà soát kế hoạch đăng ký môn học (ĐKKHHT) cho [Học kỳ, VD: HK Hè / HK4]:\n- Danh sách môn dự kiến: [Liệt kê môn và số tín chỉ].\n- Kiểm tra điều kiện xét học bổng khuyến khích học tập TDTU (đủ ≥ 15 tín chỉ kỳ chính, không để việc học vượt làm hụt tín chỉ kỳ sau, lưu ý cách gộp GPA học kỳ hè).\n- Kiểm tra nhóm môn tự chọn (Nhóm 1 ≥ 4 TC, Nhóm 2 ≥ 9 TC, Nhóm 3 ≥ 3 TC) và đề xuất phương án tối ưu nhất.",
+        rules: "Luôn kiểm tra kỹ bẫy học vượt làm thiếu 15 tín chỉ ở học kỳ chính gốc; nếu cập nhật lịch vào ảnh TKB thì giữ nguyên chữ sắc nét, không tự ý tạo lịch Google Calendar trừ khi được yêu cầu."
+      },
+      {
+        id: "p07",
+        num: 7,
+        category: "study",
+        badge: "Kiến thức thực tế",
+        title: "Giải thích kiến thức kỹ thuật & thiết bị điện – điện tử",
+        summary: "Hướng dẫn đọc thông số thiết bị đo (đồng hồ vạn năng), so sánh vật liệu bán dẫn (Si, SiC, GaN) và giải thích trực quan nguyên lý hoạt động mạch thực tế.",
+        tags: ["đồng hồ vạn năng", "bán dẫn", "silic", "điện tử công suất", "thiết bị"],
+        prompt: "Hãy giải thích trực quan và dễ hiểu về [Tên thiết bị / khái niệm, VD: cách đọc thang đo đồng hồ vạn năng / so sánh Si, SiC, GaN]:\n- Nguyên lý hoạt động cốt lõi (dùng ví dụ thực tế dễ hình dung).\n- Các thông số quan trọng cần chú ý khi đo đạc hoặc chọn linh kiện.\n- Những lỗi dễ gặp khi thực hành và cách kiểm tra nhanh.",
+        rules: "Giải thích rõ ràng, thực tế, tránh hàn lâm khó hiểu; có bảng so sánh ngắn gọn khi so sánh từ 3 đối tượng trở lên."
+      },
+      {
+        id: "p08",
+        num: 8,
+        category: "design",
+        badge: "Chỉnh sửa ảnh gốc",
+        title: "Chỉnh sửa ảnh gốc giữ nguyên mặt, chữ và độ nét",
+        summary: "Chỉnh ánh sáng (flash, tone ấm), tăng độ nét, mở rộng phông nền 9:16, hoặc cập nhật ô/chữ trên sơ đồ & thời khóa biểu bằng xử lý trực tiếp trên ảnh gốc không nén mờ.",
+        tags: ["chỉnh ảnh", "flash", "9:16", "hình nền", "thời khóa biểu", "google drive"],
+        prompt: "Hãy chỉnh sửa ảnh đính kèm theo yêu cầu sau:\n- Thay đổi cần làm: [VD: Chỉnh ánh sáng flash / chuyển tone vàng ấm / mở rộng phông nền tỷ lệ 9:16 / cập nhật ô lịch học hoặc chữ trên sơ đồ].\n- Yêu cầu bắt buộc: Giữ nguyên 100% đường nét khuôn mặt, góc mặt, các dòng chữ gốc và độ sắc nét, không để ảnh bị biến dạng kiểu AI.\n- Xuất file chất lượng gốc không nén (nếu có chữ nhỏ dày đặc thì lưu bản full độ phân giải lên Google Drive giúp mình).",
+        rules: "Ưu tiên xử lý lập trình trực tiếp trên ảnh gốc full-res cho việc chỉnh sáng/màu/chèn ô chữ; với ảnh nhiều chữ nhỏ cần giao file không nén hoặc link Drive để không bị mờ."
+      },
+      {
+        id: "p09",
+        num: 9,
+        category: "design",
+        badge: "Thử concept",
+        title: "Ghép thử lens, trang phục & tạo poster chân dung",
+        summary: "Ghép thử các mẫu lens mắt lên chân dung, thay trang phục theo concept (Noel...), ghép nhân vật vào poster hoặc tạo ảnh thời trang mà vẫn giữ đúng khuôn mặt và góc mặt gốc.",
+        tags: ["ghép lens", "trang phục", "poster", "chân dung", "concept"],
+        prompt: "Hãy ghép [mẫu lens mắt / bộ trang phục / nền poster] từ ảnh tham khảo vào ảnh chân dung mình gửi kèm.\n- Yêu cầu bắt buộc: Giữ nguyên 100% khuôn mặt, thần thái và đúng góc nghiêng mặt của ảnh gốc (không xoay mặt, không bóp mặt hay đổi thành mặt người khác).\n- Giữ ánh sáng và tỷ lệ cơ thể tự nhiên, hài hòa với bối cảnh.",
+        rules: "Tuyệt đối giữ đúng góc mặt và đặc điểm nhận diện của chủ thể; không tự ý làm đẹp quá đà hay đổi hướng nhìn."
+      },
+      {
+        id: "p10",
+        num: 10,
+        category: "design",
+        badge: "In ấn & Handmade",
+        title: "Thiết kế ấn phẩm in ấn & đồ handmade cá nhân hóa",
+        summary: "Thiết kế bảng cổ vũ (hoochier boards), thẻ đeo/dây đeo đồng bộ 2 mặt, hoặc phác thảo mẫu vẽ hộp quà sinh nhật kèm bảng mã màu bút Acrylic để tự vẽ theo.",
+        tags: ["hoochier", "in ấn", "lanyard", "badge", "hộp quà", "acrylic", "handmade"],
+        prompt: "Hãy thiết kế [bảng cổ vũ in ấn / thẻ đeo & dây đeo 2 mặt / mẫu vẽ trang trí hộp quà kích thước ...x... cm] theo yêu cầu:\n- Nội dung & chữ cần có: [Ghi rõ chữ, tên, ngày tháng hoặc hình ảnh đính kèm].\n- Tone màu & phong cách: [VD: Trắng - Xanh đậm - Bạc chuẩn Stone / Cổ điển sang trọng dễ vẽ theo bằng màu Acrylic].\n- Quy cách xuất file: [VD: Tách riêng từng trang PDF/PNG chuẩn in, đồng bộ tỷ lệ mặt trước-sau, hoặc kèm danh sách mã màu bút có sẵn].",
+        rules: "Đồng bộ tuyệt đối tỷ lệ viền, ngôi sao, màu sắc giữa mặt trước và mặt sau cho ấn phẩm in; với mẫu vẽ tay cần độ chi tiết vừa phải để người có chút hoa tay vẽ theo được."
+      },
+      {
+        id: "p11",
+        num: 11,
+        category: "design",
+        badge: "Chụp ảnh",
+        title: "Gợi ý tạo dáng & concept chụp ảnh nam tính",
+        summary: "Lên danh sách tư thế chụp ảnh nam tính, tự nhiên, năng động theo từng bối cảnh (chụp Noel, chụp Media Day giới thiệu thành viên đội cổ vũ, cafe...).",
+        tags: ["tạo dáng", "pose", "chụp ảnh", "media day", "noel", "nam tính"],
+        prompt: "Hãy gợi ý [Số lượng, VD: 10] dáng chụp ảnh nam tính, tự nhiên cho bối cảnh [VD: Quán cafe trang trí Noel / Chụp Media Day áo đội màu đen nền xám].\n- Phong cách: Mạnh mẽ, tự nhiên, tránh các dáng cứng đơ như khoanh tay hoặc giơ ngón cái.\n- Với mỗi dáng mô tả ngắn gọn: tư thế tay/chân, hướng mắt nhìn, góc máy chụp và phụ kiện đi kèm (nếu có).",
+        rules: "Ưu tiên dáng có chiều sâu, tương tác với đạo cụ/không gian, tự nhiên chuẩn phong cách thể thao hoặc vintage đời thường."
+      },
+      {
+        id: "p12",
+        num: 12,
+        category: "stone",
+        badge: "Stone Squad",
+        title: "Soạn thông báo nội bộ đội (Facebook Messenger)",
+        summary: "Soạn thông báo lịch tập, tập huấn, nhắc điền form cho nhóm Messenger theo đúng văn phong ngắn gọn, xưng 'Stone', không lỗi font in đậm tiếng Việt trên điện thoại.",
+        tags: ["stone", "cheerleading", "thông báo", "messenger", "lịch tập", "bđh"],
+        prompt: "Hãy soạn thông báo nội bộ gửi nhóm Messenger của Đội Cheerleading Stone Squad về việc: [Nội dung thông báo, thời gian, địa điểm, link form nếu có].\n- Xưng hô: Dùng 'Stone' (không xưng 'em' hay 'tụi em').\n- Bố cục: Vào thẳng vấn đề (VD: 'Lịch tập ngày mai:'), gọn gàng, rõ ý.\n- Định dạng: Tránh dùng ký tự Unicode in đậm hay bị lỗi dấu tiếng Việt trên điện thoại; chừa sẵn vị trí để mình tự gắn tag @mọi người.",
+        rules: "Giờ tập thường lệ 18:20, báo vắng BĐH trước 15:00; giữ kín clip kỹ thuật tập luyện/workshop không đăng công khai; không tự chèn tag giả."
+      },
+      {
+        id: "p13",
+        num: 13,
+        category: "stone",
+        badge: "Stone Squad",
+        title: "Soạn email đối ngoại chính thức cho Đội",
+        summary: "Soạn email chuẩn mực gửi các Khoa, Phòng ban và đơn vị đối tác theo đúng tên gọi chính thức và quy cách chữ ký của Ban Điều hành Đội Cheerleading Stone Squad TDTU.",
+        tags: ["email", "đối ngoại", "stone squad", "tdtu", "khoa", "thư điện tử"],
+        prompt: "Hãy soạn một email đối ngoại chính thức (dạng văn bản thuần plain text) gửi đến [Tên Khoa / Đơn vị nhận] về việc [Nội dung cần trao đổi/phản hồi/xin hỗ trợ].\n- Tên gọi bắt buộc: Dùng tên đầy đủ 'Đội Cheerleading Stone Squad TDTU', trong thân bài viết tắt là 'Đội' (tuyệt đối không gọi là 'CLB').\n- Mở thư: 'Kính gửi [Đơn vị],' và lời chào/cảm ơn trang trọng.\n- Kết thư chuẩn: 'Đội xin chân thành cảm ơn...' kèm chữ ký 'Trân trọng,\\nBan Điều hành Đội Cheerleading Stone Squad TDTU'.",
+        rules: "Không bao giờ dùng từ 'CLB' thay cho 'Đội'; luôn xuất dạng plain text sạch sẽ, lịch sự, đúng quy cách hành chính sinh viên TDTU."
+      },
+      {
+        id: "p14",
+        num: 14,
+        category: "stone",
+        badge: "Văn bản & Form",
+        title: "Rà soát Google Form, văn bản & danh sách thành viên",
+        summary: "Kiểm tra lỗi chính tả tiếng Việt, tối ưu câu hỏi Google Form, căn chỉnh khổ giấy tài liệu và chuẩn hóa bảng danh sách thành viên/MSSV.",
+        tags: ["google form", "rà soát", "lỗi chính tả", "danh sách", "mssv", "khổ giấy"],
+        prompt: "Hãy rà soát [link Google Form / file tài liệu / bảng danh sách] đính kèm giúp mình:\n- Kiểm tra và sửa lỗi chính tả, cách diễn đạt tiếng Việt, lỗi hiển thị hoặc căn chỉnh khổ giấy.\n- Gợi ý chỉnh sửa bố cục/câu hỏi cho rõ ràng, chuyên nghiệp hơn.\n- Nếu là danh sách thành viên: điền/chuẩn hóa đầy đủ thông tin (MSSV, họ tên, định dạng thống nhất).",
+        rules: "Trả về phiên bản đã sửa hoàn chỉnh sẵn sàng dùng ngay, kèm danh sách ngắn các điểm đã chỉnh."
+      },
+      {
+        id: "p15",
+        num: 15,
+        category: "life",
+        badge: "3BLD Rubik",
+        title: "Luyện giải Rubik 3×3 bịt mắt (3BLD – Old Pochmann)",
+        summary: "Giải thích thuật ngữ, quy trình giải Old Pochmann theo đúng chuẩn cá nhân (Cạnh trước → Parity Ra-Perm → Góc sau), nhận diện viên xoắn và nâng cấp web BLD Master.",
+        tags: ["rubik", "3bld", "bịt mắt", "old pochmann", "speffz", "parity", "bld master"],
+        prompt: "Hãy hướng dẫn mình phần [Thuật ngữ / Viên xoắn / Cycle break / Kiểm tra scramble...] trong giải Rubik 3x3 bịt mắt (3BLD) theo đúng hệ quy chuẩn mình đang tập:\n- Hướng cầm WCA: Trắng trên (U), Xanh lá trước (F), bảng chữ cái Speffz.\n- Thứ tự giải: 1. Cạnh trước (Buffer UR/B, T-Perm/Jb-Perm/Ja-Perm) → 2. Parity (Ra-Perm nếu lẻ) → 3. Góc sau (Buffer ULB/A → Target RDF/P bằng Modified Y-Perm).\n- Giải thích chậm từng bước kèm cảm giác tay và ví dụ cụ thể (vì mình quen giải thường bằng trí nhớ cơ bắp, đọc ký hiệu nâng cao còn chậm).",
+        rules: "Luôn kiểm chứng toán học trạng thái khối Rubik trước khi đưa ví dụ hoặc sửa code web mô phỏng; giữ đúng thứ tự Edges-first -> Parity -> Corners."
+      },
+      {
+        id: "p16",
+        num: 16,
+        category: "life",
+        badge: "Bằng lái hạng B",
+        title: "Ôn thi bằng lái xe ô tô hạng B (số sàn)",
+        summary: "Tổng hợp mẹo nhớ nhanh bộ 600 câu lý thuyết hạng B mới nhất và luyện trình tự thao tác thi đường trường số sàn (xi-nhan, dây an toàn, số, phanh tay).",
+        tags: ["bằng lái xe", "hạng b", "số sàn", "600 câu", "đường trường", "lý thuyết"],
+        prompt: "Hãy giúp mình ôn thi bằng lái xe ô tô hạng B số sàn phần [600 câu lý thuyết / câu điểm liệt / quy trình thi đường trường / sa hình]:\n- Tóm tắt mẹo nhớ nhanh, dễ phân biệt các câu dễ nhầm.\n- Với phần thực hành đường trường: liệt kê đúng trình tự từng thao tác từ lúc lên xe, thắt dây an toàn, báo hiệu sẵn sàng, bật xi-nhan sau tiếng bíp, vào số và kết thúc bài thi.",
+        rules: "Cập nhật theo quy chuẩn bộ đề hạng B số sàn hiện hành tại Việt Nam; trình bày theo từng bước tuần tự để dễ nhẩm theo khi tập lái."
+      },
+      {
+        id: "p17",
+        num: 17,
+        category: "life",
+        badge: "Đời sống",
+        title: "Ước tính giá & lập tài liệu hướng dẫn đời sống",
+        summary: "Ước tính giá thị trường cho giỏ quà/phần ăn, hoặc tổng hợp quy trình và bảng kế hoạch chăm sóc thú cưng (thỏ) xuất thành slide/tài liệu rõ ràng.",
+        tags: ["ước tính giá", "giỏ quà tết", "thú cưng", "thỏ", "kế hoạch", "đời sống"],
+        prompt: "Hãy giúp mình [ước tính giá bán thị trường tại TP.HCM cho sản phẩm/ảnh đính kèm HOẶC lập quy trình & bảng kế hoạch chăm sóc ...]:\n- Liệt kê chi tiết từng hạng mục/thành phần với mức giá hoặc mốc thời gian cụ thể.\n- Đưa ra kết luận gọn, thực tế và xuất thành bảng/file trình bày nếu cần lưu lại.",
+        rules: "Bám sát mặt bằng giá thực tế tại TP.HCM (VND), nêu rõ giả định khi ước tính, trình bày mạch lạc dễ tra cứu."
+      }
+    ];
+
+    // =========================================================================
+    // STATE & STORAGE
+    // =========================================================================
+    const STORAGE_KEY_CUSTOM = "dai_prompt_vault_custom_v1";
+    const STORAGE_KEY_FAVS   = "dai_prompt_vault_favs_v1";
+
+    let customPrompts = [];
+    let favIds = new Set();
+    let activeCategory = "all";
+    let onlyFavs = false;
+    let searchQuery = "";
+    let activeModalItem = null;
+    let currentVarValues = {};
+
+    function loadStorage() {
+      try {
+        const rawCustom = localStorage.getItem(STORAGE_KEY_CUSTOM);
+        if (rawCustom) {
+          const parsed = JSON.parse(rawCustom);
+          if (Array.isArray(parsed)) customPrompts = parsed;
+        }
+        const rawFavs = localStorage.getItem(STORAGE_KEY_FAVS);
+        if (rawFavs) {
+          const parsedF = JSON.parse(rawFavs);
+          if (Array.isArray(parsedF)) favIds = new Set(parsedF);
+        }
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_CUSTOM, JSON.stringify(customPrompts));
+        localStorage.setItem(STORAGE_KEY_FAVS, JSON.stringify(Array.from(favIds)));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function getAllPrompts() {
+      const merged = [...DEFAULT_PROMPTS];
+      let nextNum = DEFAULT_PROMPTS.length + 1;
+      customPrompts.forEach(item => {
+        merged.push({ ...item, num: nextNum++, isCustom: true });
+      });
+      return merged;
+    }
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getCategoryLabel(catId) {
+      const found = CATEGORIES.find(c => c.id === catId);
+      return found ? found.label : "Khác";
+    }
+
+    function extractPlaceholders(text) {
+      const matches = text.match(/\[[^\]]+\]/g) || [];
+      return Array.from(new Set(matches));
+    }
+
+    function buildFilledPrompt(template, varsMap) {
+      let out = template;
+      Object.keys(varsMap).forEach(key => {
+        const val = (varsMap[key] || "").trim();
+        if (val) {
+          out = out.split(key).join(val);
+        }
+      });
+      return out;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      const toastMsg = document.getElementById("toastMsg");
+      toastMsg.textContent = msg;
+      toast.classList.remove("opacity-0", "translate-y-2");
+      toast.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-2");
+        toast.classList.remove("opacity-100", "translate-y-0");
+      }, 2200);
+    }
+
+    function copyTextToClipboard(text, successMsg = "Đã copy prompt!") {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMsg);
+        }).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg);
+      } catch (e) {
+        showToast("Không thể tự copy, hãy chọn văn bản để copy.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // RENDERING
+    // =========================================================================
+    function renderCategories() {
+      const bar = document.getElementById("categoryBar");
+      const all = getAllPrompts();
+      bar.innerHTML = CATEGORIES.map(cat => {
+        const count = cat.id === "all" ? all.length : all.filter(p => p.category === cat.id).length;
+        const active = activeCategory === cat.id;
+        return `
+          <button type="button" data-cat="${cat.id}"
+            class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 ${
+              active
+                ? "bg-slate-900 text-white shadow-sm"
+                : "bg-slate-100 text-slate-600 hover:bg-slate-200/80"
+            }">
+            <span>${escapeHtml(cat.label)}</span>
+            <span class="text-[10px] px-1.5 py-0.2 rounded-full ${active ? "bg-white/20 text-white" : "bg-white text-slate-500"}">${count}</span>
+          </button>
+        `;
+      }).join("");
+
+      bar.querySelectorAll(".cat-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.getAttribute("data-cat");
+          renderAll();
+        });
+      });
+    }
+
+    function getFilteredPrompts() {
+      const all = getAllPrompts();
+      const q = searchQuery.trim().toLowerCase();
+      return all.filter(item => {
+        if (activeCategory !== "all" && item.category !== activeCategory) return false;
+        if (onlyFavs && !favIds.has(item.id)) return false;
+        if (q) {
+          const hay = [
+            String(item.num),
+            item.title,
+            item.summary,
+            item.prompt,
+            item.rules,
+            ...(item.tags || [])
+          ].join(" ").toLowerCase();
+          return hay.includes(q);
+        }
+        return true;
+      });
+    }
+
+    function renderCards() {
+      const grid = document.getElementById("cardsGrid");
+      const empty = document.getElementById("emptyState");
+      const summary = document.getElementById("resultSummary");
+      const all = getAllPrompts();
+      const list = getFilteredPrompts();
+
+      document.getElementById("totalCountBadge").textContent = `${all.length} mục`;
+      document.getElementById("appVersionBadge").textContent = APP_VERSION;
+
+      const favBtn = document.getElementById("btnToggleFav");
+      if (onlyFavs) {
+        favBtn.classList.add("bg-amber-50", "border-amber-300", "text-amber-800");
+        favBtn.classList.remove("bg-white", "border-slate-200", "text-slate-700");
+      } else {
+        favBtn.classList.remove("bg-amber-50", "border-amber-300", "text-amber-800");
+        favBtn.classList.add("bg-white", "border-slate-200", "text-slate-700");
+      }
+
+      summary.innerHTML = `
+        <span>Hiển thị <strong class="text-slate-800">${list.length}</strong> / ${all.length} kỹ năng &amp; mẫu prompt</span>
+        ${favIds.size > 0 ? `<span class="text-amber-700 font-semibold">★ ${favIds.size} đã ghim</span>` : ""}
+      `;
+
+      if (list.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      grid.innerHTML = list.map(item => {
+        const isFav = favIds.has(item.id);
+        const numStr = String(item.num).padStart(2, "0");
+        const badgeStyle = item.category === "skills"
+          ? "bg-red-50 text-red-700 border-red-200"
+          : item.isCustom
+            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+            : "bg-slate-100 text-slate-600 border-slate-200";
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200/90 p-4 flex flex-col justify-between gap-3 hover:border-slate-300 hover:shadow-md transition">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white text-[11px] font-bold font-mono-code">#${numStr}</span>
+                  <span class="px-2 py-0.5 rounded-md border text-[11px] font-semibold ${badgeStyle}">
+                    ${escapeHtml(item.badge || getCategoryLabel(item.category))}
+                  </span>
+                </div>
+                <button type="button" data-fav="${item.id}" title="Ghim lên đầu"
+                  class="fav-btn p-1.5 rounded-lg transition ${isFav ? "text-amber-500 bg-amber-50" : "text-slate-300 hover:text-amber-500 hover:bg-slate-50"}">
+                  <i data-lucide="star" class="w-4 h-4 ${isFav ? "fill-amber-400" : ""}"></i>
+                </button>
+              </div>
+
+              <h2 class="text-sm sm:text-[15px] font-bold text-slate-900 leading-snug mb-1.5">
+                ${escapeHtml(item.title)}
+              </h2>
+              <p class="text-xs text-slate-600 leading-relaxed line-clamp-3">
+                ${escapeHtml(item.summary)}
+              </p>
+
+              ${item.tags && item.tags.length ? `
+                <div class="flex flex-wrap gap-1 mt-2.5">
+                  ${item.tags.slice(0, 4).map(t => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[10px] font-medium">#${escapeHtml(t)}</span>`).join("")}
+                </div>
+              ` : ""}
+            </div>
+
+            <div class="pt-2.5 border-t border-slate-100 flex items-center gap-2">
+              <button type="button" data-open="${item.id}"
+                class="open-btn flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-800 text-xs font-semibold transition">
+                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                Xem &amp; Điền nhanh
+              </button>
+              <button type="button" data-copy="${item.id}"
+                class="copy-btn inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-700 hover:bg-red-800 active:scale-[0.98] text-white text-xs font-semibold shadow-sm transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                Copy
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      // Attach listeners
+      grid.querySelectorAll(".fav-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-fav");
+          if (favIds.has(id)) favIds.delete(id);
+          else favIds.add(id);
+          saveStorage();
+          renderAll();
+        });
+      });
+
+      grid.querySelectorAll(".copy-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-copy");
+          const found = getAllPrompts().find(p => p.id === id);
+          if (found) copyTextToClipboard(found.prompt, `Đã copy prompt #${String(found.num).padStart(2, "0")}!`);
+        });
+      });
+
+      grid.querySelectorAll(".open-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-open");
+          const found = getAllPrompts().find(p => p.id === id);
+          if (found) openDetailModal(found);
+        });
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderAll() {
+      renderCategories();
+      renderCards();
+    }
+
+    // =========================================================================
+    // DETAIL MODAL
+    // =========================================================================
+    function openDetailModal(item) {
+      activeModalItem = item;
+      currentVarValues = {};
+
+      document.getElementById("modalNumBadge").textContent = `#${String(item.num).padStart(2, "0")}`;
+      document.getElementById("modalCatBadge").textContent = item.badge || getCategoryLabel(item.category);
+      document.getElementById("modalTitle").textContent = item.title;
+      document.getElementById("modalSummary").textContent = item.summary;
+
+      const rulesBox = document.getElementById("modalRulesBox");
+      if (item.rules && item.rules.trim()) {
+        rulesBox.classList.remove("hidden");
+        document.getElementById("modalRulesText").textContent = item.rules;
+      } else {
+        rulesBox.classList.add("hidden");
+      }
+
+      const delBtn = document.getElementById("btnDeleteCustom");
+      if (item.isCustom) delBtn.classList.remove("hidden");
+      else delBtn.classList.add("hidden");
+
+      // Render quick-fill variable inputs
+      const placeholders = extractPlaceholders(item.prompt);
+      const varSection = document.getElementById("varFillSection");
+      const varContainer = document.getElementById("varInputsContainer");
+      if (placeholders.length > 0) {
+        varSection.classList.remove("hidden");
+        varContainer.innerHTML = placeholders.map((ph, idx) => {
+          const cleanLabel = ph.slice(1, -1);
+          return `
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1 truncate" title="${escapeHtml(cleanLabel)}">${escapeHtml(cleanLabel)}</label>
+              <input type="text" data-ph-idx="${idx}" placeholder="Nhập để thay thế..."
+                class="var-input w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-600/25 focus:border-red-600" />
+            </div>
+          `;
+        }).join("");
+
+        varContainer.querySelectorAll(".var-input").forEach(inp => {
+          const ph = placeholders[Number(inp.getAttribute("data-ph-idx"))];
+          inp.addEventListener("input", () => {
+            currentVarValues[ph] = inp.value;
+            document.getElementById("modalPromptText").textContent = buildFilledPrompt(activeModalItem.prompt, currentVarValues);
+          });
+        });
+      } else {
+        varSection.classList.add("hidden");
+        varContainer.innerHTML = "";
+      }
+
+      document.getElementById("modalPromptText").textContent = item.prompt;
+      document.getElementById("detailModal").classList.remove("hidden");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeDetailModal() {
+      document.getElementById("detailModal").classList.add("hidden");
+      activeModalItem = null;
+    }
+
+    // =========================================================================
+    // EVENTS
+    // =========================================================================
+    const searchInput = document.getElementById("searchInput");
+    const btnClearSearch = document.getElementById("btnClearSearch");
+
+    searchInput.addEventListener("input", () => {
+      searchQuery = searchInput.value;
+      btnClearSearch.classList.toggle("hidden", !searchQuery);
+      renderCards();
+    });
+
+    btnClearSearch.addEventListener("click", () => {
+      searchInput.value = "";
+      searchQuery = "";
+      btnClearSearch.classList.add("hidden");
+      renderCards();
+      searchInput.focus();
+    });
+
+    document.getElementById("btnToggleFav").addEventListener("click", () => {
+      onlyFavs = !onlyFavs;
+      renderCards();
+    });
+
+    document.getElementById("btnResetFilters").addEventListener("click", () => {
+      activeCategory = "all";
+      onlyFavs = false;
+      searchQuery = "";
+      searchInput.value = "";
+      btnClearSearch.classList.add("hidden");
+      renderAll();
+    });
+
+    // Detail modal events
+    document.getElementById("btnCloseDetail").addEventListener("click", closeDetailModal);
+    document.getElementById("btnCloseDetailFooter").addEventListener("click", closeDetailModal);
+    document.getElementById("detailModal").addEventListener("click", (e) => {
+      if (e.target.id === "detailModal") closeDetailModal();
+    });
+
+    document.getElementById("btnClearVars").addEventListener("click", () => {
+      currentVarValues = {};
+      document.querySelectorAll(".var-input").forEach(i => i.value = "");
+      if (activeModalItem) {
+        document.getElementById("modalPromptText").textContent = activeModalItem.prompt;
+      }
+    });
+
+    document.getElementById("btnCopyDetailPrompt").addEventListener("click", () => {
+      if (!activeModalItem) return;
+      const finalPrompt = buildFilledPrompt(activeModalItem.prompt, currentVarValues);
+      copyTextToClipboard(finalPrompt, "Đã copy prompt hoàn chỉnh!");
+    });
+
+    document.getElementById("btnDeleteCustom").addEventListener("click", () => {
+      if (!activeModalItem || !activeModalItem.isCustom) return;
+      customPrompts = customPrompts.filter(c => c.id !== activeModalItem.id);
+      favIds.delete(activeModalItem.id);
+      saveStorage();
+      closeDetailModal();
+      renderAll();
+      showToast("Đã xóa mục tự thêm.");
+    });
+
+    // Add modal events
+    const addModal = document.getElementById("addModal");
+    function openAddModal() { addModal.classList.remove("hidden"); }
+    function closeAddModal() { addModal.classList.add("hidden"); }
+
+    document.getElementById("btnOpenAddModal").addEventListener("click", openAddModal);
+    document.getElementById("btnCloseAdd").addEventListener("click", closeAddModal);
+    document.getElementById("btnCancelAdd").addEventListener("click", closeAddModal);
+    addModal.addEventListener("click", (e) => { if (e.target.id === "addModal") closeAddModal(); });
+
+    document.getElementById("addForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("inTitle").value.trim();
+      const category = document.getElementById("inCategory").value;
+      const tagsRaw = document.getElementById("inTags").value.trim();
+      const summary = document.getElementById("inSummary").value.trim() || "Mục tự thêm trên thiết bị.";
+      const prompt = document.getElementById("inPrompt").value.trim();
+      const rules = document.getElementById("inRules").value.trim();
+
+      if (!title || !prompt) return;
+
+      const tags = tagsRaw ? tagsRaw.split(",").map(s => s.trim()).filter(Boolean) : [];
+      customPrompts.push({
+        id: "custom_" + Date.now(),
+        category,
+        badge: "Tự thêm",
+        title,
+        summary,
+        tags,
+        prompt,
+        rules
+      });
+      saveStorage();
+      e.target.reset();
+      closeAddModal();
+      renderAll();
+      showToast("Đã thêm vào kho prompt!");
+    });
+
+    // Export / Import JSON
+    document.getElementById("btnExportJson").addEventListener("click", () => {
+      const payload = {
+        version: APP_VERSION,
+        exportedAt: new Date().toISOString(),
+        prompts: getAllPrompts().map(({ isCustom, ...rest }) => rest)
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "kho-prompt-ky-nang.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Đã tải xuống file kho-prompt-ky-nang.json!");
+    });
+
+    const fileImportInput = document.getElementById("fileImportInput");
+    document.getElementById("btnImportJson").addEventListener("click", () => fileImportInput.click());
+    fileImportInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.prompts) ? parsed.prompts : []);
+          const existingIds = new Set(getAllPrompts().map(p => p.id));
+          let added = 0;
+          arr.forEach(item => {
+            if (item && item.title && item.prompt && !existingIds.has(item.id)) {
+              customPrompts.push({
+                id: item.id || ("imp_" + Date.now() + "_" + added),
+                category: item.category || "life",
+                badge: item.badge || "Đã nhập",
+                title: item.title,
+                summary: item.summary || "",
+                tags: Array.isArray(item.tags) ? item.tags : [],
+                prompt: item.prompt,
+                rules: item.rules || ""
+              });
+              added++;
+            }
+          });
+          saveStorage();
+          renderAll();
+          showToast(added > 0 ? `Đã nhập thêm ${added} mục mới!` : "File không có mục nào mới hơn.");
+        } catch (err) {
+          showToast("File JSON không hợp lệ.");
+        }
+        fileImportInput.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    // Reset Defaults modal
+    const confirmModal = document.getElementById("confirmModal");
+    document.getElementById("btnResetDefaults").addEventListener("click", () => confirmModal.classList.remove("hidden"));
+    document.getElementById("btnCancelReset").addEventListener("click", () => confirmModal.classList.add("hidden"));
+    confirmModal.addEventListener("click", (e) => { if (e.target.id === "confirmModal") confirmModal.classList.add("hidden"); });
+    document.getElementById("btnConfirmReset").addEventListener("click", () => {
+      customPrompts = [];
+      saveStorage();
+      confirmModal.classList.add("hidden");
+      renderAll();
+      showToast("Đã khôi phục danh sách gốc!");
+    });
+
+    // Init
+    loadStorage();
+    renderAll();
+  </script>
+</body>
+</html>

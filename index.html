@@ -63,7 +63,7 @@
             Kho Prompt &amp; Kỹ Năng
           </h1>
           <p class="text-[11px] sm:text-xs text-slate-500 font-medium truncate">
-            <span id="appVersionBadge">v1.2 • 01/01/2027</span> · <span id="totalCountBadge">18 mục</span>
+            <span id="appVersionBadge">v1.3 • 01/01/2027</span> · <span id="totalCountBadge">18 mục</span>
           </p>
         </div>
       </div>
@@ -278,7 +278,7 @@
     // =========================================================================
     // DỮ LIỆU KHO PROMPT & KỸ NĂNG (Cập nhật tại đây khi add thêm mục mới)
     // =========================================================================
-    const APP_VERSION = "v1.2 • 01/01/2027";
+    const APP_VERSION = "v1.3 • 01/01/2027";
 
     const CATEGORIES = [
       { id: "all",    label: "Tất cả" },
@@ -815,18 +815,30 @@
         varSection.classList.remove("hidden");
         varContainer.innerHTML = placeholders.map((ph, idx) => {
           const cleanLabel = ph.slice(1, -1);
+          const lower = cleanLabel.toLowerCase();
+          const isLongField = /(danh sách|liệt kê|nội dung|tính năng|1 dòng|chi tiết|thay đổi|ghi rõ|mô tả)/.test(lower);
+          const rows = isLongField ? 3 : 1;
+          const colSpan = isLongField ? "sm:col-span-2" : "";
+          const hint = isLongField
+            ? "Nhập nhiều dòng thoải mái (bấm Enter để xuống dòng)..."
+            : "Nhập để thay thế (bấm Enter để xuống dòng)...";
           return `
-            <div>
+            <div class="${colSpan}">
               <label class="block text-[11px] font-semibold text-slate-600 mb-1 truncate" title="${escapeHtml(cleanLabel)}">${escapeHtml(cleanLabel)}</label>
-              <input type="text" data-ph-idx="${idx}" placeholder="Nhập để thay thế..."
-                class="var-input w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-600/25 focus:border-red-600" />
+              <textarea data-ph-idx="${idx}" rows="${rows}" placeholder="${hint}"
+                class="var-input w-full px-2.5 py-1.5 text-xs leading-relaxed bg-white border border-slate-300 rounded-lg resize-y focus:outline-none focus:ring-2 focus:ring-red-600/25 focus:border-red-600 overflow-y-auto"></textarea>
             </div>
           `;
         }).join("");
 
         varContainer.querySelectorAll(".var-input").forEach(inp => {
           const ph = placeholders[Number(inp.getAttribute("data-ph-idx"))];
+          const autoResize = () => {
+            inp.style.height = "auto";
+            inp.style.height = Math.min(inp.scrollHeight, 240) + "px";
+          };
           inp.addEventListener("input", () => {
+            autoResize();
             currentVarValues[ph] = inp.value;
             document.getElementById("modalPromptText").textContent = buildFilledPrompt(activeModalItem.prompt, currentVarValues);
           });

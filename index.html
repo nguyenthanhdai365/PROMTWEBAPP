@@ -63,7 +63,7 @@
             Kho Prompt &amp; Kỹ Năng
           </h1>
           <p class="text-[11px] sm:text-xs text-slate-500 font-medium truncate">
-            <span id="appVersionBadge">v1.1 • 01/01/2027</span> · <span id="totalCountBadge">18 mục</span>
+            <span id="appVersionBadge">v1.2 • 01/01/2027</span> · <span id="totalCountBadge">18 mục</span>
           </p>
         </div>
       </div>
@@ -278,7 +278,7 @@
     // =========================================================================
     // DỮ LIỆU KHO PROMPT & KỸ NĂNG (Cập nhật tại đây khi add thêm mục mới)
     // =========================================================================
-    const APP_VERSION = "v1.1 • 01/01/2027";
+    const APP_VERSION = "v1.2 • 01/01/2027";
 
     const CATEGORIES = [
       { id: "all",    label: "Tất cả" },
@@ -485,8 +485,8 @@
         title: "Sản xuất hàng loạt mặt trước thẻ đeo Stone Squad (Ver 5 Bạc Băng)",
         summary: "Lấy trực tiếp phôi nền trơn Ver 5 Bạc Băng (600 DPI, đã bù trừ màu in UV) từ Google Drive, tự động ghép danh sách tên thành viên chuẩn font tiếng Việt và xuất file ZIP sẵn sàng gửi shop in.",
         tags: ["stone", "thẻ đeo", "bao đựng thẻ", "bạc băng", "ver 5", "hàng loạt", "in uv", "600 dpi", "zip"],
-        prompt: "Hãy lấy file phôi nền trơn \"MatTruoc_NenTron_Ver5_BacBang_Template_6.8x11cm.png\" (600 DPI, 1606x2598 px) trong Google Drive của tôi để sản xuất hàng loạt ảnh mặt trước bao đựng thẻ (full hình tràn viền, không vẽ ô kính) cho danh sách thành viên bên dưới.\n\nYêu cầu kỹ thuật bắt buộc (xử lý bằng code Python/Pillow, tuyệt đối KHÔNG dùng AI vẽ lại ảnh nền):\n1. Giữ nguyên 100% ảnh phôi nền gốc, xuất đúng kích thước 1606x2598 px, 600 DPI (6.8 x 11.0 cm).\n2. Vẽ khung bảng tên 2 dòng chuẩn Ver 5 Bạc Băng ở mép dưới (tọa độ x = 15.5%..84.5%, y = 93.4%..99.0%, bo góc 24 px):\n   - Nền khung: gradient xanh navy sáng nhẹ (#162D54 trên -> #0B1B38 dưới) có viền phát sáng nhẹ màu bạc băng (#C4E0FA) để không bị chìm vào nền tối.\n   - Viền khung: viền đôi sắc nét màu Bạc Băng (#E0EEFC dày 4 px bên ngoài, #AAD2F8 mờ nhẹ bên trong).\n   - Dòng 1 (Tên thành viên): IN HOA có dấu tiếng Việt chuẩn (font NotoSans-Bold, cỡ 56 px, tự động thu nhỏ dần nếu tên quá dài để luôn vừa gọn khung), màu trắng tinh (#FFFFFF), hai bên có 2 ngôi sao 4 cánh nhỏ màu bạc băng.\n   - Dòng 2 (Tên đội): \"CHEERLEADING STONE SQUAD TDTU\" (font NotoSans-Bold, cỡ 28 px), màu bạc băng sáng (#D6EAFC), hai bên có sao 4 cánh nhỏ và đường kẻ mảnh ngang đồng bộ bản mẫu.\n3. Đặt tên từng file rõ ràng theo dạng: MatTruoc_Ver5_BacBang_<TenKhongDau>.png (ví dụ: MatTruoc_Ver5_BacBang_NguyenThanhDai.png).\n4. Đóng gói toàn bộ file xuất ra thành 1 file .zip để tôi tải về gửi shop in (hoặc lưu vào thư mục mới trên Google Drive nếu tôi yêu cầu).\n\nDanh sách thành viên cần làm:\n[Danh sách họ và tên thành viên, mỗi người 1 dòng]",
-        rules: "Luôn lấy file phôi MatTruoc_NenTron_Ver5_BacBang_Template_6.8x11cm.png trên Google Drive và xử lý bằng Python/Pillow (không dùng AI vẽ lại nền), giữ đúng 1606×2598 px (600 DPI, full hình tràn viền không vẽ ô kính), tự động thu nhỏ cỡ chữ nếu tên quá dài."
+        prompt: "Hãy lấy file phôi nền trơn \"MatTruoc_NenTron_Ver5_BacBang_Template_6.8x11cm.png\" (600 DPI, 1606x2598 px) trong thư mục Google Drive \"BÌA CÓ TÊN CÓ LOGO > Ver 5\" của tôi để sản xuất hàng loạt ảnh mặt trước bao đựng thẻ (full hình tràn viền, không vẽ ô kính) cho danh sách thành viên bên dưới.\n\nYêu cầu kỹ thuật bắt buộc (xử lý bằng code Python/Pillow, tuyệt đối KHÔNG dùng AI vẽ lại ảnh nền):\n1. Giữ nguyên 100% ảnh phôi nền gốc, xuất đúng kích thước 1606x2598 px, 600 DPI (6.8 x 11.0 cm).\n2. Vẽ khung bảng tên 2 dòng chuẩn Ver 5 Bạc Băng ở mép dưới (tọa độ x = 15.5%..84.5%, y = 93.4%..99.0%, bo góc 24 px):\n   - Nền khung: gradient xanh navy sáng nhẹ (#162D54 trên -> #0B1B38 dưới) có viền phát sáng nhẹ màu bạc băng (#C4E0FA) để không bị chìm vào nền tối.\n   - Viền khung: viền đôi sắc nét màu Bạc Băng (#E0EEFC dày 4 px bên ngoài, #AAD2F8 mờ nhẹ bên trong).\n   - Dòng 1 (Tên thành viên): IN HOA có dấu tiếng Việt chuẩn (font NotoSans-Bold, cỡ 56 px, tự động thu nhỏ dần nếu tên quá dài để luôn vừa gọn khung), màu trắng tinh (#FFFFFF), hai bên có 2 ngôi sao 4 cánh nhỏ màu bạc băng.\n   - Dòng 2 (Tên đội): \"CHEERLEADING STONE SQUAD TDTU\" (font NotoSans-Bold, cỡ 28 px), màu bạc băng sáng (#D6EAFC), hai bên có sao 4 cánh nhỏ và đường kẻ mảnh ngang đồng bộ bản mẫu.\n3. Đặt tên từng file rõ ràng theo dạng: MatTruoc_Ver5_BacBang_<TenKhongDau>.png (ví dụ: MatTruoc_Ver5_BacBang_NguyenThanhDai.png).\n4. Lưu toàn bộ các file ảnh xuất ra vào đúng thư mục Google Drive: \"BÌA CÓ TÊN CÓ LOGO > In thẻ Stone > [Chọn đợt, VD: Đợt 1 / Đợt 2 / Đợt 3 / Đợt 4]\" (đồng thời đóng gói thêm 1 file .zip để mình tải nhanh nếu cần).\n\nDanh sách thành viên cần làm ([Chọn đợt, VD: Đợt 1 / Đợt 2 / Đợt 3 / Đợt 4]):\n[Danh sách họ và tên thành viên, mỗi người 1 dòng]",
+        rules: "Phôi nằm ở Drive \"BÌA CÓ TÊN CÓ LOGO > Ver 5 > MatTruoc_NenTron_Ver5_BacBang_Template_6.8x11cm.png\". Xử lý bằng Python/Pillow (không dùng AI vẽ lại nền), giữ đúng 1606×2598 px (600 DPI, full hình tràn viền), tự động thu nhỏ cỡ chữ nếu tên dài và lưu thẳng các file hoàn chỉnh vào thư mục \"In thẻ Stone > Đợt 1/2/3/4\" trên Drive."
       }
     ];
 

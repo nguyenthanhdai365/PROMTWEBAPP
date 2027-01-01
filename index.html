@@ -63,7 +63,7 @@
             Kho Prompt &amp; Kỹ Năng
           </h1>
           <p class="text-[11px] sm:text-xs text-slate-500 font-medium truncate">
-            <span id="appVersionBadge">v1.3 • 01/01/2027</span> · <span id="totalCountBadge">18 mục</span>
+            <span id="appVersionBadge">v1.5 • 01/01/2027</span> · <span id="totalCountBadge">18 mục</span>
           </p>
         </div>
       </div>
@@ -184,7 +184,14 @@
       </div>
 
       <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
+        <div class="flex items-center flex-wrap gap-2">
+          <button id="btnEditPrompt" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 text-xs font-semibold transition">
+            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            Chỉnh sửa
+          </button>
+          <button id="btnRevertDefault" type="button" class="hidden px-2.5 py-2 rounded-lg border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 text-xs font-semibold transition">
+            Khôi phục gốc
+          </button>
           <button id="btnDeleteCustom" type="button" class="hidden px-3 py-2 rounded-lg border border-red-200 bg-white text-red-700 hover:bg-red-50 text-xs font-semibold transition">
             Xóa mục này
           </button>
@@ -206,7 +213,7 @@
   <div id="addModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-xl max-h-[90vh] rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-fade-up">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h2 class="text-base font-bold text-slate-900">Thêm Prompt / Kỹ năng mới</h2>
+        <h2 id="addModalTitle" class="text-base font-bold text-slate-900">Thêm Prompt / Kỹ năng mới</h2>
         <button id="btnCloseAdd" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
@@ -238,7 +245,7 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Mẫu Prompt (dùng [biến số] để điền nhanh) *</label>
-          <textarea id="inPrompt" rows="4" required placeholder="Nhập mẫu prompt bạn hay dùng..." class="w-full px-3 py-2 text-xs font-mono-code border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600/25 focus:border-red-600"></textarea>
+          <textarea id="inPrompt" rows="7" required placeholder="Nhập mẫu prompt bạn hay dùng..." class="w-full px-3 py-2 text-xs font-mono-code border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600/25 focus:border-red-600"></textarea>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Quy tắc cần nhớ (tùy chọn)</label>
@@ -246,7 +253,7 @@
         </div>
         <div class="pt-2 flex justify-end gap-2">
           <button id="btnCancelAdd" type="button" class="px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold">Hủy</button>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-red-700 hover:bg-red-800 text-white text-xs font-semibold shadow-sm">Lưu vào kho</button>
+          <button id="btnSubmitAddForm" type="submit" class="px-4 py-2 rounded-lg bg-red-700 hover:bg-red-800 text-white text-xs font-semibold shadow-sm">Lưu vào kho</button>
         </div>
       </form>
     </div>
@@ -278,7 +285,7 @@
     // =========================================================================
     // DỮ LIỆU KHO PROMPT & KỸ NĂNG (Cập nhật tại đây khi add thêm mục mới)
     // =========================================================================
-    const APP_VERSION = "v1.3 • 01/01/2027";
+    const APP_VERSION = "v1.5 • 01/01/2027";
 
     const CATEGORIES = [
       { id: "all",    label: "Tất cả" },
@@ -482,11 +489,11 @@
         num: 18,
         category: "stone",
         badge: "In thẻ hàng loạt",
-        title: "Sản xuất hàng loạt mặt trước thẻ đeo Stone Squad (Ver 5 Bạc Băng)",
-        summary: "Lấy trực tiếp phôi nền trơn Ver 5 Bạc Băng (600 DPI, đã bù trừ màu in UV) từ Google Drive, tự động ghép danh sách tên thành viên chuẩn font tiếng Việt và xuất file ZIP sẵn sàng gửi shop in.",
+        title: "Sản xuất hàng loạt thẻ đeo Stone Squad (Ver 5 Bạc Băng — đủ 2 mặt theo thư mục tên)",
+        summary: "Lấy phôi mặt trước & mặt sau Ver 5 Bạc Băng (600 DPI) từ Drive, ghép tên từng thành viên bằng Python, tạo thư mục riêng theo tên từng người trong 'In thẻ Stone > Đợt 1/2/3/4' và lưu đủ cả 2 mặt trước – sau vào từng thư mục.",
         tags: ["stone", "thẻ đeo", "bao đựng thẻ", "bạc băng", "ver 5", "hàng loạt", "in uv", "600 dpi", "zip"],
-        prompt: "Hãy lấy file phôi nền trơn \"MatTruoc_NenTron_Ver5_BacBang_Template_6.8x11cm.png\" (600 DPI, 1606x2598 px) trong thư mục Google Drive \"BÌA CÓ TÊN CÓ LOGO > Ver 5\" của tôi để sản xuất hàng loạt ảnh mặt trước bao đựng thẻ (full hình tràn viền, không vẽ ô kính) cho danh sách thành viên bên dưới.\n\nYêu cầu kỹ thuật bắt buộc (xử lý bằng code Python/Pillow, tuyệt đối KHÔNG dùng AI vẽ lại ảnh nền):\n1. Giữ nguyên 100% ảnh phôi nền gốc, xuất đúng kích thước 1606x2598 px, 600 DPI (6.8 x 11.0 cm).\n2. Vẽ khung bảng tên 2 dòng chuẩn Ver 5 Bạc Băng ở mép dưới (tọa độ x = 15.5%..84.5%, y = 93.4%..99.0%, bo góc 24 px):\n   - Nền khung: gradient xanh navy sáng nhẹ (#162D54 trên -> #0B1B38 dưới) có viền phát sáng nhẹ màu bạc băng (#C4E0FA) để không bị chìm vào nền tối.\n   - Viền khung: viền đôi sắc nét màu Bạc Băng (#E0EEFC dày 4 px bên ngoài, #AAD2F8 mờ nhẹ bên trong).\n   - Dòng 1 (Tên thành viên): IN HOA có dấu tiếng Việt chuẩn (font NotoSans-Bold, cỡ 56 px, tự động thu nhỏ dần nếu tên quá dài để luôn vừa gọn khung), màu trắng tinh (#FFFFFF), hai bên có 2 ngôi sao 4 cánh nhỏ màu bạc băng.\n   - Dòng 2 (Tên đội): \"CHEERLEADING STONE SQUAD TDTU\" (font NotoSans-Bold, cỡ 28 px), màu bạc băng sáng (#D6EAFC), hai bên có sao 4 cánh nhỏ và đường kẻ mảnh ngang đồng bộ bản mẫu.\n3. Đặt tên từng file rõ ràng theo dạng: MatTruoc_Ver5_BacBang_<TenKhongDau>.png (ví dụ: MatTruoc_Ver5_BacBang_NguyenThanhDai.png).\n4. Lưu toàn bộ các file ảnh xuất ra vào đúng thư mục Google Drive: \"BÌA CÓ TÊN CÓ LOGO > In thẻ Stone > [Chọn đợt, VD: Đợt 1 / Đợt 2 / Đợt 3 / Đợt 4]\" (đồng thời đóng gói thêm 1 file .zip để mình tải nhanh nếu cần).\n\nDanh sách thành viên cần làm ([Chọn đợt, VD: Đợt 1 / Đợt 2 / Đợt 3 / Đợt 4]):\n[Danh sách họ và tên thành viên, mỗi người 1 dòng]",
-        rules: "Phôi nằm ở Drive \"BÌA CÓ TÊN CÓ LOGO > Ver 5 > MatTruoc_NenTron_Ver5_BacBang_Template_6.8x11cm.png\". Xử lý bằng Python/Pillow (không dùng AI vẽ lại nền), giữ đúng 1606×2598 px (600 DPI, full hình tràn viền), tự động thu nhỏ cỡ chữ nếu tên dài và lưu thẳng các file hoàn chỉnh vào thư mục \"In thẻ Stone > Đợt 1/2/3/4\" trên Drive."
+        prompt: "Hãy lấy bộ file chuẩn Ver 5 Bạc Băng (600 DPI, 1606x2598 px) trong thư mục Google Drive \"BÌA CÓ TÊN CÓ LOGO > Ver 5\" của tôi:\n- Phôi mặt trước nền trơn: \"MatTruoc_NenTron_Ver5_BacBang_Template_6.8x11cm.png\"\n- File mặt sau chuẩn: \"MatSau_Ver5_BacBang_BuTruInUV_StoneTDTU_6.8x11cm.png\"\n\nThực hiện sản xuất hàng loạt ảnh thẻ (full hình tràn viền, không vẽ ô kính) cho danh sách thành viên bên dưới và lưu trực tiếp lên Google Drive.\n\nYêu cầu kỹ thuật bắt buộc (xử lý bằng code Python/Pillow, tuyệt đối KHÔNG dùng AI vẽ lại ảnh nền):\n1. Giữ nguyên 100% ảnh phôi nền gốc, xuất đúng kích thước 1606x2598 px, 600 DPI (6.8 x 11.0 cm).\n2. Vẽ khung bảng tên 2 dòng chuẩn Ver 5 Bạc Băng ở mép dưới mặt trước (tọa độ x = 15.5%..84.5%, y = 93.4%..99.0%, bo góc 24 px):\n   - Nền khung: gradient xanh navy sáng nhẹ (#162D54 trên -> #0B1B38 dưới) có viền phát sáng nhẹ màu bạc băng (#C4E0FA) để không bị chìm vào nền tối.\n   - Viền khung: viền đôi sắc nét màu Bạc Băng (#E0EEFC dày 4 px bên ngoài, #AAD2F8 mờ nhẹ bên trong).\n   - Dòng 1 (Tên thành viên): IN HOA có dấu tiếng Việt chuẩn (font NotoSans-Bold, cỡ 56 px, tự động thu nhỏ dần nếu tên quá dài để luôn vừa gọn khung), màu trắng tinh (#FFFFFF), hai bên có 2 ngôi sao 4 cánh nhỏ màu bạc băng.\n   - Dòng 2 (Tên đội): \"CHEERLEADING STONE SQUAD TDTU\" (font NotoSans-Bold, cỡ 28 px), màu bạc băng sáng (#D6EAFC), hai bên có sao 4 cánh nhỏ và đường kẻ mảnh ngang đồng bộ bản mẫu.\n3. Cấu trúc lưu trực tiếp lên Google Drive (bắt buộc đúng đường dẫn):\n   - Vào đúng thư mục: \"BÌA CÓ TÊN CÓ LOGO > In thẻ Stone > [Chọn đợt, VD: Đợt 1 / Đợt 2 / Đợt 3 / Đợt 4]\".\n   - Tạo thư mục con riêng theo đúng Họ và Tên từng thành viên (VD: \"Nguyễn Lê Hoàng Quân\"). Nếu thư mục của người đó đã có sẵn thì lưu/cập nhật vào đó.\n   - Trong MỖI thư mục thành viên phải có ĐỦ CẢ 2 FILE (dù mặt sau giống nhau giữa các thành viên):\n     + Mặt trước có tên: MatTruoc_Ver5_BacBang_<TenKhongDau>.png\n     + Mặt sau bản Ver 5: sao chép file MatSau_Ver5_BacBang_BuTruInUV_StoneTDTU_6.8x11cm.png từ thư mục \"Ver 5\" vào cùng thư mục người đó.\n4. Kèm 1 file .zip chứa các thư mục từng thành viên (nếu tôi cần tải nhanh về máy).\n\nDanh sách thành viên cần làm ([Chọn đợt, VD: Đợt 1 / Đợt 2 / Đợt 3 / Đợt 4]):\n[Danh sách họ và tên thành viên, mỗi người 1 dòng]",
+        rules: "Nguồn tại Drive \"BÌA CÓ TÊN CÓ LOGO > Ver 5\" (gồm phôi mặt trước nền trơn + mặt sau chuẩn). Đích lưu tại Drive \"BÌA CÓ TÊN CÓ LOGO > In thẻ Stone > Đợt 1/2/3/4 > [Tên từng thành viên]\", mỗi thư mục thành viên luôn có đủ cả 2 file: mặt trước có tên + bản sao mặt sau Ver 5 Bạc Băng (600 DPI, 1606×2598 px)."
       }
     ];
 
@@ -494,14 +501,17 @@
     // STATE & STORAGE
     // =========================================================================
     const STORAGE_KEY_CUSTOM = "dai_prompt_vault_custom_v1";
+    const STORAGE_KEY_EDITS  = "dai_prompt_vault_edits_v1";
     const STORAGE_KEY_FAVS   = "dai_prompt_vault_favs_v1";
 
     let customPrompts = [];
+    let editedDefaults = {};
     let favIds = new Set();
     let activeCategory = "all";
     let onlyFavs = false;
     let searchQuery = "";
     let activeModalItem = null;
+    let editingPromptId = null;
     let currentVarValues = {};
 
     function loadStorage() {
@@ -510,6 +520,11 @@
         if (rawCustom) {
           const parsed = JSON.parse(rawCustom);
           if (Array.isArray(parsed)) customPrompts = parsed;
+        }
+        const rawEdits = localStorage.getItem(STORAGE_KEY_EDITS);
+        if (rawEdits) {
+          const parsedE = JSON.parse(rawEdits);
+          if (parsedE && typeof parsedE === "object" && !Array.isArray(parsedE)) editedDefaults = parsedE;
         }
         const rawFavs = localStorage.getItem(STORAGE_KEY_FAVS);
         if (rawFavs) {
@@ -524,6 +539,7 @@
     function saveStorage() {
       try {
         localStorage.setItem(STORAGE_KEY_CUSTOM, JSON.stringify(customPrompts));
+        localStorage.setItem(STORAGE_KEY_EDITS, JSON.stringify(editedDefaults));
         localStorage.setItem(STORAGE_KEY_FAVS, JSON.stringify(Array.from(favIds)));
       } catch (e) {
         // Ignore storage errors
@@ -531,7 +547,12 @@
     }
 
     function getAllPrompts() {
-      const merged = [...DEFAULT_PROMPTS];
+      const merged = DEFAULT_PROMPTS.map(item => {
+        if (editedDefaults[item.id]) {
+          return { ...item, ...editedDefaults[item.id], id: item.id, num: item.num, isEdited: true };
+        }
+        return { ...item };
+      });
       let nextNum = DEFAULT_PROMPTS.length + 1;
       customPrompts.forEach(item => {
         merged.push({ ...item, num: nextNum++, isCustom: true });
@@ -711,6 +732,7 @@
                   <span class="px-2 py-0.5 rounded-md border text-[11px] font-semibold ${badgeStyle}">
                     ${escapeHtml(item.badge || getCategoryLabel(item.category))}
                   </span>
+                  ${item.isEdited ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-semibold">Đã sửa</span>` : ""}
                 </div>
                 <button type="button" data-fav="${item.id}" title="Ghim lên đầu"
                   class="fav-btn p-1.5 rounded-lg transition ${isFav ? "text-amber-500 bg-amber-50" : "text-slate-300 hover:text-amber-500 hover:bg-slate-50"}">
@@ -807,6 +829,10 @@
       if (item.isCustom) delBtn.classList.remove("hidden");
       else delBtn.classList.add("hidden");
 
+      const revertBtn = document.getElementById("btnRevertDefault");
+      if (item.isEdited && !item.isCustom) revertBtn.classList.remove("hidden");
+      else revertBtn.classList.add("hidden");
+
       // Render quick-fill variable inputs
       const placeholders = extractPlaceholders(item.prompt);
       const varSection = document.getElementById("varFillSection");
@@ -901,7 +927,7 @@
 
     document.getElementById("btnClearVars").addEventListener("click", () => {
       currentVarValues = {};
-      document.querySelectorAll(".var-input").forEach(i => i.value = "");
+      document.querySelectorAll(".var-input").forEach(i => { i.value = ""; i.style.height = ""; });
       if (activeModalItem) {
         document.getElementById("modalPromptText").textContent = activeModalItem.prompt;
       }
@@ -923,10 +949,50 @@
       showToast("Đã xóa mục tự thêm.");
     });
 
-    // Add modal events
+    // Edit & Revert buttons inside Detail Modal
+    document.getElementById("btnEditPrompt").addEventListener("click", () => {
+      if (!activeModalItem) return;
+      const itemToEdit = activeModalItem;
+      closeDetailModal();
+      openEditModal(itemToEdit);
+    });
+
+    document.getElementById("btnRevertDefault").addEventListener("click", () => {
+      if (!activeModalItem || activeModalItem.isCustom) return;
+      const id = activeModalItem.id;
+      delete editedDefaults[id];
+      saveStorage();
+      renderAll();
+      const restored = getAllPrompts().find(p => p.id === id);
+      if (restored) openDetailModal(restored);
+      showToast("Đã khôi phục nội dung gốc cho mục này!");
+    });
+
+    // Add / Edit modal events
     const addModal = document.getElementById("addModal");
-    function openAddModal() { addModal.classList.remove("hidden"); }
-    function closeAddModal() { addModal.classList.add("hidden"); }
+    function openAddModal() {
+      editingPromptId = null;
+      document.getElementById("addForm").reset();
+      document.getElementById("addModalTitle").textContent = "Thêm Prompt / Kỹ năng mới";
+      document.getElementById("btnSubmitAddForm").textContent = "Lưu vào kho";
+      addModal.classList.remove("hidden");
+    }
+    function openEditModal(item) {
+      editingPromptId = item.id;
+      document.getElementById("addModalTitle").textContent = `Chỉnh sửa #${String(item.num).padStart(2, "0")}`;
+      document.getElementById("btnSubmitAddForm").textContent = "Lưu thay đổi";
+      document.getElementById("inTitle").value = item.title || "";
+      document.getElementById("inCategory").value = item.category || "life";
+      document.getElementById("inTags").value = Array.isArray(item.tags) ? item.tags.join(", ") : "";
+      document.getElementById("inSummary").value = item.summary || "";
+      document.getElementById("inPrompt").value = item.prompt || "";
+      document.getElementById("inRules").value = item.rules || "";
+      addModal.classList.remove("hidden");
+    }
+    function closeAddModal() {
+      addModal.classList.add("hidden");
+      editingPromptId = null;
+    }
 
     document.getElementById("btnOpenAddModal").addEventListener("click", openAddModal);
     document.getElementById("btnCloseAdd").addEventListener("click", closeAddModal);
@@ -943,23 +1009,42 @@
       const rules = document.getElementById("inRules").value.trim();
 
       if (!title || !prompt) return;
-
       const tags = tagsRaw ? tagsRaw.split(",").map(s => s.trim()).filter(Boolean) : [];
-      customPrompts.push({
-        id: "custom_" + Date.now(),
-        category,
-        badge: "Tự thêm",
-        title,
-        summary,
-        tags,
-        prompt,
-        rules
-      });
-      saveStorage();
-      e.target.reset();
-      closeAddModal();
-      renderAll();
-      showToast("Đã thêm vào kho prompt!");
+
+      if (editingPromptId) {
+        const targetId = editingPromptId;
+        const customIdx = customPrompts.findIndex(c => c.id === targetId);
+        if (customIdx !== -1) {
+          customPrompts[customIdx] = {
+            ...customPrompts[customIdx],
+            title, category, summary, tags, prompt, rules
+          };
+        } else {
+          editedDefaults[targetId] = { title, category, summary, tags, prompt, rules };
+        }
+        saveStorage();
+        closeAddModal();
+        renderAll();
+        const updated = getAllPrompts().find(p => p.id === targetId);
+        if (updated) openDetailModal(updated);
+        showToast("Đã lưu chỉnh sửa prompt!");
+      } else {
+        customPrompts.push({
+          id: "custom_" + Date.now(),
+          category,
+          badge: "Tự thêm",
+          title,
+          summary,
+          tags,
+          prompt,
+          rules
+        });
+        saveStorage();
+        e.target.reset();
+        closeAddModal();
+        renderAll();
+        showToast("Đã thêm vào kho prompt!");
+      }
     });
 
     // Export / Import JSON
@@ -967,7 +1052,7 @@
       const payload = {
         version: APP_VERSION,
         exportedAt: new Date().toISOString(),
-        prompts: getAllPrompts().map(({ isCustom, ...rest }) => rest)
+        prompts: getAllPrompts().map(({ isCustom, isEdited, ...rest }) => rest)
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -1026,6 +1111,7 @@
     confirmModal.addEventListener("click", (e) => { if (e.target.id === "confirmModal") confirmModal.classList.add("hidden"); });
     document.getElementById("btnConfirmReset").addEventListener("click", () => {
       customPrompts = [];
+      editedDefaults = {};
       saveStorage();
       confirmModal.classList.add("hidden");
       renderAll();
